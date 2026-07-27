@@ -1,9 +1,9 @@
 {
 	"required": true,
-	"package": "com.example.client.mixin",
+	"package": "net.midnight.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"ExampleClientMixin"
+		"net.midnight.client.mixin.ChunklockClientMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

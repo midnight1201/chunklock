@@ -16,10 +16,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.example.ExampleMod"
+			"net.midnight.Chunklock"
 		],
 		"client": [
-			"com.example.client.ExampleModClient"
+			"net.midnight.client.ChunklockClient"
 		]
 	},
 	"mixins": [
