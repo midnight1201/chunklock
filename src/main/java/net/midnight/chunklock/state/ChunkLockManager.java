@@ -1,14 +1,17 @@
 package net.midnight.chunklock.state;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
@@ -22,8 +25,11 @@ import net.midnight.chunklock.logic.ChunklockWelcome;
 import net.midnight.chunklock.logic.LockedChunkTargeting;
 import net.midnight.chunklock.logic.MovementGuard;
 import net.midnight.chunklock.logic.SpawnGuard;
-import net.minecraft.world.item.Item;
 import net.midnight.chunklock.network.ChunkLockNetworking;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Server API for chunk lock state, costs, portal unlock, and neighbor discovery.
@@ -31,6 +37,15 @@ import net.midnight.chunklock.network.ChunkLockNetworking;
 public final class ChunkLockManager {
 	/** Vanilla overworld→End exit platform sits around (100, 49, 0). */
 	public static final ChunkPos END_PLATFORM_CHUNK = new ChunkPos(6, 0);
+
+	/** Costs that softlock the End platform when every initial neighbor rolls one of these. */
+	private static final Set<Identifier> END_STONE_FAMILY_COSTS = Set.of(
+			BuiltInRegistries.ITEM.getKey(Items.END_STONE),
+			BuiltInRegistries.ITEM.getKey(Items.END_STONE_BRICKS),
+			BuiltInRegistries.ITEM.getKey(Items.END_STONE_BRICK_SLAB),
+			BuiltInRegistries.ITEM.getKey(Items.END_STONE_BRICK_STAIRS),
+			BuiltInRegistries.ITEM.getKey(Items.END_STONE_BRICK_WALL)
+	);
 
 	private ChunkLockManager() {}
 
@@ -302,6 +317,7 @@ public final class ChunkLockManager {
 
 		if (hasAnyChunk(state)) {
 			backfillNeighborsForUnlocked(level, state);
+			ensureEndPlatformEscapeCost(level, state);
 			state.markWorldInitialized();
 			if (level.dimension() == Level.OVERWORLD) {
 				SpawnGuard.updateRespawnRadius(level);
@@ -312,10 +328,45 @@ public final class ChunkLockManager {
 		ChunkPos home = homeChunk(level);
 		state.set(home, ChunkData.UNLOCKED);
 		discoverNeighborsFrom(level, state, home);
+		ensureEndPlatformEscapeCost(level, state);
 		state.markWorldInitialized();
 		if (level.dimension() == Level.OVERWORLD) {
 			SpawnGuard.updateRespawnRadius(level);
 		}
+	}
+
+	/**
+	 * If every locked neighbor of the End platform costs end stone (or bricks), force one
+	 * to ender pearls so players stranded far from the island are not softlocked.
+	 */
+	private static void ensureEndPlatformEscapeCost(ServerLevel level, ChunkLockState state) {
+		if (level.dimension() != Level.END) {
+			return;
+		}
+
+		List<ChunkPos> endStoneNeighbors = new ArrayList<>(4);
+		for (ChunkPos neighbor : cardinalNeighbors(END_PLATFORM_CHUNK)) {
+			ChunkData data = state.get(neighbor).orElse(null);
+			if (data == null || !data.locked()) {
+				continue;
+			}
+			if (!isEndStoneFamilyCost(data)) {
+				return;
+			}
+			endStoneNeighbors.add(neighbor);
+		}
+		if (endStoneNeighbors.isEmpty()) {
+			return;
+		}
+
+		ChunkPos pick = endStoneNeighbors.get(level.getRandom().nextInt(endStoneNeighbors.size()));
+		int baseCount = 1 + level.getRandom().nextInt(2);
+		state.set(pick, ChunkCostRoller.lockedCost(level, Items.ENDER_PEARL, baseCount, state.unlockedCount()));
+		ChunkLockNetworking.syncToTrackingPlayers(level, pick);
+	}
+
+	private static boolean isEndStoneFamilyCost(ChunkData data) {
+		return data.costItem().filter(END_STONE_FAMILY_COSTS::contains).isPresent();
 	}
 
 	private static ChunkPos homeChunk(ServerLevel level) {
@@ -426,6 +477,7 @@ public final class ChunkLockManager {
 				ChunkLockNetworking.syncToTrackingPlayers(level, pos);
 				updated++;
 			}
+			ensureEndPlatformEscapeCost(level, state);
 		}
 		return updated;
 	}

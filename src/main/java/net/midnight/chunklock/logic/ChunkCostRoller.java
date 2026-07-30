@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
@@ -65,7 +66,13 @@ public final class ChunkCostRoller {
 			stack = new ItemStack(Items.STONE, 1);
 		}
 
-		int count = Math.max(1, stack.getCount());
+		return lockedCost(level, stack.getItem(), Math.max(1, stack.getCount()), unlockedInDimension);
+	}
+
+	/** Locked cost for a fixed item, with the same difficulty / progression scaling as biome rolls. */
+	public static ChunkData lockedCost(ServerLevel level, Item item, int baseCount, int unlockedInDimension) {
+		Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+		int count = Math.max(1, baseCount);
 		ChunklockDifficulty difficulty = ChunkLockManager.getDifficulty(level);
 		if (difficulty.scalesWithProgress()) {
 			count = applyProgressionScaling(level, count, unlockedInDimension);
