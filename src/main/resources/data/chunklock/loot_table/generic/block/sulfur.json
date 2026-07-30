@@ -1,0 +1,22 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "item", "weight": 100, "name": "minecraft:sulfur", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 50, "name": "minecraft:sulfur_slab", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 50, "name": "minecraft:sulfur_stairs", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 50, "name": "minecraft:sulfur_wall", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 50, "name": "minecraft:polished_sulfur", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 25, "name": "minecraft:polished_sulfur_slab", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 25, "name": "minecraft:polished_sulfur_stairs", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 25, "name": "minecraft:polished_sulfur_wall", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 35, "name": "minecraft:sulfur_bricks", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 20, "name": "minecraft:sulfur_brick_slab", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 20, "name": "minecraft:sulfur_brick_stairs", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 20, "name": "minecraft:sulfur_brick_wall", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 10, "name": "minecraft:chiseled_sulfur", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+    "parent": "chunklock:main/chunks_unlocked_4",
+    "display": {
+        "icon": {
+            "id": "minecraft:diamond_block"
+        },
+        "title": { "translate": "advancements.chunklock.chunks_unlocked_5.title" },
+        "description": { "translate": "advancements.chunklock.chunks_unlocked_5.description" },
+        "frame": "challenge"
+    },
+    "criteria": {
+        "chunksUnlocked": {
+            "trigger": "minecraft:location",
+            "conditions": {
+                "player": [
+                    {
+                        "condition": "minecraft:entity_scores",
+                        "entity": "this",
+                        "scores": {
+                            "ChunklockTotalUnlockedChunks": {
+                                "min": 512
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+    }
+}

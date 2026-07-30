@@ -1,0 +1,42 @@
+{
+    "pools":  [
+                  {
+                      "rolls":  1,
+                      "entries":  [
+                                      {
+                                          "type":  "loot_table",
+                                          "weight":  10,
+                                          "value":  "chunklock:generic/block/sculk",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  1
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "loot_table",
+                                          "weight":  10,
+                                          "value":  "chunklock:generic/block/deepslate",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  1
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "loot_table",
+                                          "weight":  8,
+                                          "value":  "chunklock:generic/structure/trial_chambers",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  1
+                                                            }
+                                                        ]
+                                      }
+                                  ]
+                  }
+              ]
+}

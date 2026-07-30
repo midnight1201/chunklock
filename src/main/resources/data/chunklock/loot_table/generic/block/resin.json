@@ -1,0 +1,15 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "item", "weight": 100, "name": "minecraft:resin_block", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 40, "name": "minecraft:resin_bricks", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 25, "name": "minecraft:resin_brick_slab", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 25, "name": "minecraft:resin_brick_stairs", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 25, "name": "minecraft:resin_brick_wall", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 10, "name": "minecraft:chiseled_resin_bricks", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] }
+      ]
+    }
+  ]
+}

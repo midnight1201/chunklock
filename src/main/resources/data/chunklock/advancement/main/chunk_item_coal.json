@@ -1,0 +1,16 @@
+{
+    "parent": "chunklock:main/chunk_item_stone",
+    "display": {
+        "icon": {
+            "id": "minecraft:coal"
+        },
+        "title": { "translate": "advancements.chunklock.chunk_item_coal.title" },
+        "description": { "translate": "advancements.chunklock.chunk_item_coal.description" },
+        "hidden": false
+    },
+    "criteria": {
+        "chunksUnlocked": {
+            "trigger": "minecraft:impossible"
+        }
+    }
+}

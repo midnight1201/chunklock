@@ -1,0 +1,16 @@
+{
+    "parent": "chunklock:main/chunk_item_stone",
+    "display": {
+        "icon": {
+            "id": "minecraft:pufferfish"
+        },
+        "title": { "translate": "advancements.chunklock.chunk_item_pufferfish.title" },
+        "description": { "translate": "advancements.chunklock.chunk_item_pufferfish.description" },
+        "hidden": false
+    },
+    "criteria": {
+        "chunksUnlocked": {
+            "trigger": "minecraft:impossible"
+        }
+    }
+}

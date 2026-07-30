@@ -1,0 +1,17 @@
+{
+    "parent": "chunklock:main/chunk_item_emerald",
+    "display": {
+        "icon": {
+            "id": "minecraft:diamond"
+        },
+        "title": { "translate": "advancements.chunklock.chunk_item_diamond.title" },
+        "description": { "translate": "advancements.chunklock.chunk_item_diamond.description" },
+        "hidden": false,
+        "frame": "challenge"
+    },
+    "criteria": {
+        "chunksUnlocked": {
+            "trigger": "minecraft:impossible"
+        }
+    }
+}

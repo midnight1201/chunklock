@@ -1,0 +1,22 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "item", "weight": 100, "name": "minecraft:cinnabar", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 50, "name": "minecraft:cinnabar_slab", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 50, "name": "minecraft:cinnabar_stairs", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 50, "name": "minecraft:cinnabar_wall", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 50, "name": "minecraft:polished_cinnabar", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 25, "name": "minecraft:polished_cinnabar_slab", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 25, "name": "minecraft:polished_cinnabar_stairs", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 25, "name": "minecraft:polished_cinnabar_wall", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 35, "name": "minecraft:cinnabar_bricks", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 20, "name": "minecraft:cinnabar_brick_slab", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 20, "name": "minecraft:cinnabar_brick_stairs", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 20, "name": "minecraft:cinnabar_brick_wall", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] },
+        { "type": "item", "weight": 10, "name": "minecraft:chiseled_cinnabar", "functions": [ { "function": "set_count", "count": { "min": 1, "max": 2 } } ] }
+      ]
+    }
+  ]
+}

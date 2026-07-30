@@ -1,0 +1,16 @@
+{
+    "parent": "chunklock:main/chunks_nether_unlocked_1",
+    "display": {
+        "icon": {
+            "id": "minecraft:nether_brick"
+        },
+        "title": { "translate": "advancements.chunklock.chunk_item_nether_brick.title" },
+        "description": { "translate": "advancements.chunklock.chunk_item_nether_brick.description" },
+        "hidden": false
+    },
+    "criteria": {
+        "chunksUnlocked": {
+            "trigger": "minecraft:impossible"
+        }
+    }
+}

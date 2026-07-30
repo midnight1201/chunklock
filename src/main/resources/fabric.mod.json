@@ -1,18 +1,15 @@
 {
 	"schemaVersion": 1,
-	"id": "modid",
+	"id": "chunklock",
 	"version": "${version}",
-	"name": "Example Mod",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "Chunklock",
+	"description": "Opt-in chunk exploration challenge: start with one unlocked chunk and expand by paying border costs.",
 	"authors": [
-		"Me!"
+		"midnight"
 	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
-	"license": "CC0-1.0",
-	"icon": "assets/modid/icon.png",
+	"contact": {},
+	"license": "Apache-2.0",
+	"icon": "assets/chunklock/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
@@ -23,9 +20,9 @@
 		]
 	},
 	"mixins": [
-		"modid.mixins.json",
+		"chunklock.mixins.json",
 		{
-			"config": "modid.client.mixins.json",
+			"config": "chunklock.client.mixins.json",
 			"environment": "client"
 		}
 	],

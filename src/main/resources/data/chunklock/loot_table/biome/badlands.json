@@ -1,0 +1,139 @@
+{
+    "pools":  [
+                  {
+                      "rolls":  1,
+                      "entries":  [
+                                      {
+                                          "type":  "loot_table",
+                                          "weight":  100,
+                                          "value":  "chunklock:generic/block/red_sand",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  1
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "loot_table",
+                                          "weight":  100,
+                                          "value":  "chunklock:generic/block/terracotta",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  1
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "item",
+                                          "weight":  30,
+                                          "name":  "minecraft:cactus",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  {
+                                                                              "min":  1,
+                                                                              "max":  2
+                                                                          }
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "item",
+                                          "weight":  8,
+                                          "name":  "minecraft:armadillo_scute",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  {
+                                                                              "min":  1,
+                                                                              "max":  2
+                                                                          }
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "item",
+                                          "weight":  2,
+                                          "name":  "minecraft:wolf_armor",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  1
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "minecraft:loot_table",
+                                          "weight":  10,
+                                          "value":  "chunklock:generic/ore/gold",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "minecraft:set_count",
+                                                                "count":  1
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "loot_table",
+                                          "weight":  10,
+                                          "value":  "chunklock:generic/structure/abandoned_mineshaft",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  1
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "loot_table",
+                                          "weight":  5,
+                                          "value":  "chunklock:generic/entity/common_overworld_hostile",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  1
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "loot_table",
+                                          "weight":  5,
+                                          "value":  "chunklock:generic/dimension/overworld",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  1
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "loot_table",
+                                          "weight":  12,
+                                          "value":  "chunklock:generic/block/dye_cactus",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  1
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "item",
+                                          "weight":  8,
+                                          "name":  "minecraft:cactus_flower",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  {
+                                                                              "min":  1,
+                                                                              "max":  2
+                                                                          }
+                                                            }
+                                                        ]
+                                      }
+                                  ]
+                  }
+              ]
+}

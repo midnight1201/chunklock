@@ -1,0 +1,17 @@
+{
+    "parent": "chunklock:main/chunk_item_nether_brick",
+    "display": {
+        "icon": {
+            "id": "minecraft:ancient_debris"
+        },
+        "title": { "translate": "advancements.chunklock.chunk_item_ancient_debris.title" },
+        "description": { "translate": "advancements.chunklock.chunk_item_ancient_debris.description" },
+        "hidden": false,
+        "frame": "challenge"
+    },
+    "criteria": {
+        "chunksUnlocked": {
+            "trigger": "minecraft:impossible"
+        }
+    }
+}

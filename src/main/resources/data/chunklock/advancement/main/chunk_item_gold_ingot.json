@@ -1,0 +1,16 @@
+{
+    "parent": "chunklock:main/chunk_item_iron_ingot",
+    "display": {
+        "icon": {
+            "id": "minecraft:gold_ingot"
+        },
+        "title": { "translate": "advancements.chunklock.chunk_item_gold_ingot.title" },
+        "description": { "translate": "advancements.chunklock.chunk_item_gold_ingot.description" },
+        "hidden": false
+    },
+    "criteria": {
+        "chunksUnlocked": {
+            "trigger": "minecraft:impossible"
+        }
+    }
+}

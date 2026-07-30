@@ -1,0 +1,29 @@
+{
+    "parent": "chunklock:main/chunks_nether_unlocked_1",
+    "display": {
+        "icon": {
+            "id": "minecraft:end_stone"
+        },
+        "title": { "translate": "advancements.chunklock.chunks_end_unlocked_1.title" },
+        "description": { "translate": "advancements.chunklock.chunks_end_unlocked_1.description" },
+        "frame": "goal"
+    },
+    "criteria": {
+        "chunksUnlocked": {
+            "trigger": "minecraft:location",
+            "conditions": {
+                "player": [
+                    {
+                        "condition": "minecraft:entity_scores",
+                        "entity": "this",
+                        "scores": {
+                            "ChunklockEndUnlockedChunks": {
+                                "min": 1
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+    }
+}
