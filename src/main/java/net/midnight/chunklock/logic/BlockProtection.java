@@ -12,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -65,8 +64,8 @@ public final class BlockProtection {
 
 			BlockPos clicked = hitResult.getBlockPos();
 			BlockPos adjacent = clicked.relative(hitResult.getDirection());
-			// Pay only when the face points into a locked chunk (not when building off a locked face).
-			ChunkPos payChunk = resolvePayChunkFromBlockHit(level, adjacent);
+			// Pay when looking into a locked chunk, or at a locked block face (border).
+			ChunkPos payChunk = resolvePayChunkFromBlockHit(level, clicked, adjacent);
 
 			if (payChunk != null) {
 				if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel) {
@@ -78,20 +77,8 @@ public final class BlockProtection {
 				return InteractionResult.SUCCESS;
 			}
 
-			// Build off locked border blocks into unlocked space.
-			if (!isRestricted(level, adjacent)) {
-				if (!isRestricted(level, clicked)) {
-					return InteractionResult.PASS;
-				}
-				if (player.getItemInHand(hand).getItem() instanceof BlockItem) {
-					return InteractionResult.PASS;
-				}
-				// Non-placement uses on locked blocks stay blocked.
-				if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel) {
-					resyncBlock(serverPlayer, serverLevel, clicked);
-					serverPlayer.containerMenu.broadcastChanges();
-				}
-				return InteractionResult.FAIL;
+			if (!isRestricted(level, clicked) && !isRestricted(level, adjacent)) {
+				return InteractionResult.PASS;
 			}
 
 			if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel) {
@@ -109,11 +96,18 @@ public final class BlockProtection {
 		return isRestricted(level, root.blockPosition()) || isRestricted(level, entity.blockPosition());
 	}
 
-	/** Unlock pay when the click face's adjacent cell is in a locked chunk. */
-	private static ChunkPos resolvePayChunkFromBlockHit(Level level, BlockPos adjacent) {
+	/**
+	 * Unlock pay when the click enters a locked chunk, or when looking at a locked
+	 * border block face (same as air-looking at the wall).
+	 */
+	private static ChunkPos resolvePayChunkFromBlockHit(Level level, BlockPos clicked, BlockPos adjacent) {
 		ChunkPos adjacentChunk = ChunkPos.containing(adjacent);
 		if (isLocked(level, adjacentChunk)) {
 			return adjacentChunk;
+		}
+		ChunkPos clickedChunk = ChunkPos.containing(clicked);
+		if (isLocked(level, clickedChunk)) {
+			return clickedChunk;
 		}
 		return null;
 	}

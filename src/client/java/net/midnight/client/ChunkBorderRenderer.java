@@ -38,15 +38,13 @@ import java.util.OptionalDouble;
  */
 public final class ChunkBorderRenderer {
 	private static final int RENDER_RADIUS = 6;
-	/** Slab depth into the locked chunk (visual thickness). */
+	/** Slab depth into the unlocked side (visual thickness). */
 	private static final float THICKNESS = 0.06F;
 	/**
-	 * Pull the outer face off the shared chunk plane so it does not z-fight with
-	 * coplanar block faces. Vanilla {@code WorldBorderRenderer} draws at exact
-	 * {@code getMinX}/{@code getMaxX} with no inset (and can z-fight when aligned);
-	 * a tiny locked-side inset is enough for chunk-grid borders.
+	 * Push the outer face slightly into unlocked space so coplanar locked-chunk
+	 * block faces sit visually inside the border (no z-fight with the shared plane).
 	 */
-	private static final float GRID_INSET = 0.001F;
+	private static final float GRID_OUTSET = 0.001F;
 	private static final float ALPHA = 0.35F;
 
 	private static final RenderPipeline PIPELINE = RenderPipelines.register(
@@ -112,20 +110,20 @@ public final class ChunkBorderRenderer {
 		float b = color[2];
 
 		if (ClientChunkLockState.isUnlocked(new ChunkPos(pos.x() - 1, pos.z()))) {
-			float x = x0 + GRID_INSET;
-			out.add(new Face(x, y0, z0, x + THICKNESS, y1, z1, r, g, b, ALPHA));
-		}
-		if (ClientChunkLockState.isUnlocked(new ChunkPos(pos.x() + 1, pos.z()))) {
-			float x = x1 - GRID_INSET;
+			float x = x0 - GRID_OUTSET;
 			out.add(new Face(x - THICKNESS, y0, z0, x, y1, z1, r, g, b, ALPHA));
 		}
+		if (ClientChunkLockState.isUnlocked(new ChunkPos(pos.x() + 1, pos.z()))) {
+			float x = x1 + GRID_OUTSET;
+			out.add(new Face(x, y0, z0, x + THICKNESS, y1, z1, r, g, b, ALPHA));
+		}
 		if (ClientChunkLockState.isUnlocked(new ChunkPos(pos.x(), pos.z() - 1))) {
-			float z = z0 + GRID_INSET;
-			out.add(new Face(x0, y0, z, x1, y1, z + THICKNESS, r, g, b, ALPHA));
+			float z = z0 - GRID_OUTSET;
+			out.add(new Face(x0, y0, z - THICKNESS, x1, y1, z, r, g, b, ALPHA));
 		}
 		if (ClientChunkLockState.isUnlocked(new ChunkPos(pos.x(), pos.z() + 1))) {
-			float z = z1 - GRID_INSET;
-			out.add(new Face(x0, y0, z - THICKNESS, x1, y1, z, r, g, b, ALPHA));
+			float z = z1 + GRID_OUTSET;
+			out.add(new Face(x0, y0, z, x1, y1, z + THICKNESS, r, g, b, ALPHA));
 		}
 	}
 

@@ -21,6 +21,7 @@ public class ChunklockClient implements ClientModInitializer {
 			context.client().execute(() ->
 					ClientChunkLockState.replaceAll(
 							payload.disabled(),
+							payload.creativeBypassCollision(),
 							payload.lockedChunks(),
 							payload.unlockedChunks()
 					));

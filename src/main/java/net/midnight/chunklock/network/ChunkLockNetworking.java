@@ -2,6 +2,7 @@ package net.midnight.chunklock.network;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.midnight.chunklock.ChunklockGameRules;
 import net.midnight.chunklock.state.ChunkData;
 import net.midnight.chunklock.state.ChunkLockManager;
 import net.midnight.chunklock.state.ChunkLockState;
@@ -46,8 +47,13 @@ public final class ChunkLockNetworking {
 		ServerLevel level = player.level();
 		MinecraftServer server = level.getServer();
 		boolean disabled = server != null && !ChunkLockManager.isEnabled(server);
+		boolean creativeBypassCollision =
+				level.getGameRules().get(ChunklockGameRules.CREATIVE_BYPASS_COLLISION);
 		if (disabled) {
-			ServerPlayNetworking.send(player, new LockedChunksPayload(true, List.of(), List.of()));
+			ServerPlayNetworking.send(
+					player,
+					new LockedChunksPayload(true, creativeBypassCollision, List.of(), List.of())
+			);
 			return;
 		}
 
@@ -71,7 +77,10 @@ public final class ChunkLockNetworking {
 			}
 		}
 
-		ServerPlayNetworking.send(player, new LockedChunksPayload(false, locked, unlocked));
+		ServerPlayNetworking.send(
+				player,
+				new LockedChunksPayload(false, creativeBypassCollision, locked, unlocked)
+		);
 	}
 
 	public static void syncToTrackingPlayers(ServerLevel level, ChunkPos changed) {
@@ -81,6 +90,12 @@ public final class ChunkLockNetworking {
 					&& Math.abs(playerChunk.z() - changed.z()) <= SYNC_RADIUS) {
 				syncToPlayer(player);
 			}
+		}
+	}
+
+	public static void syncToPlayers(ServerLevel level) {
+		for (ServerPlayer player : level.players()) {
+			syncToPlayer(player);
 		}
 	}
 }

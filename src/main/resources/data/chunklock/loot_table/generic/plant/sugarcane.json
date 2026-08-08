@@ -47,6 +47,17 @@
         },
         {
           "type": "item",
+          "weight": 8,
+          "name": "minecraft:cartography_table",
+          "functions": [
+            {
+              "function": "set_count",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "type": "item",
           "weight": 12,
           "name": "minecraft:name_tag",
           "functions": [

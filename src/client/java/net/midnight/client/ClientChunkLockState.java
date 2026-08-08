@@ -36,15 +36,18 @@ public final class ClientChunkLockState {
 	private static final Set<Long> UNLOCKED = new HashSet<>();
 	private static boolean receivedSync;
 	private static boolean disabled;
+	private static boolean creativeBypassCollision;
 
 	private ClientChunkLockState() {}
 
 	public static void replaceAll(
 			boolean worldDisabled,
+			boolean worldCreativeBypassCollision,
 			List<LockedChunksPayload.LockedEntry> lockedChunks,
 			List<ChunkPos> unlockedChunks
 	) {
 		disabled = worldDisabled;
+		creativeBypassCollision = worldCreativeBypassCollision;
 		LOCKED.clear();
 		UNLOCKED.clear();
 		if (!disabled) {
@@ -63,10 +66,15 @@ public final class ClientChunkLockState {
 		UNLOCKED.clear();
 		receivedSync = false;
 		disabled = false;
+		creativeBypassCollision = false;
 	}
 
 	public static boolean isDisabled() {
 		return disabled;
+	}
+
+	public static boolean creativeBypassCollision() {
+		return creativeBypassCollision;
 	}
 
 	public static boolean isLocked(ChunkPos pos) {

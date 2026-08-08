@@ -17,7 +17,8 @@ public final class LockedChunkTargeting {
 	private LockedChunkTargeting() {}
 
 	/**
-	 * Prefer an explicit locked block-face target. Only ray-march when looking through air
+	 * Prefer an explicit locked block-face target (including locked border faces that
+	 * open into unlocked space). Only ray-march when looking through air
 	 * (no solid block hit), so ground/wall clicks near borders keep vanilla block use (bonemeal, etc.).
 	 * <p>
 	 * Note: {@link Player#pick} returns a {@link BlockHitResult} even on air misses
@@ -33,7 +34,10 @@ public final class LockedChunkTargeting {
 			if (isLocked.test(adjacentChunk)) {
 				return adjacentChunk;
 			}
-			// Locked block face pointing into unlocked: treat as build-off, not unlock target.
+			ChunkPos clickedChunk = ChunkPos.containing(clicked);
+			if (isLocked.test(clickedChunk)) {
+				return clickedChunk;
+			}
 			return null;
 		}
 

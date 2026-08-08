@@ -28,6 +28,26 @@ On first join (before any paid unlock), the welcome message lets anyone pick Eas
 
 After the first paid unlock, changing difficulty requires cheats (`/chunklock difficulty <mode>`).
 
+## Loop unlocking mode
+
+Optional and off by default. Enable `chunklock:loop_unlocking` in the world-creation game rules, or run:
+
+```
+/gamerule chunklock:loop_unlocking true
+```
+
+When a paid unlock closes a loop of cardinally connected unlocked chunks, every chunk enclosed by that
+loop unlocks automatically. Bonus chunks count toward world progression and cost scaling, but not the
+triggering player's scoreboard or advancement rewards.
+
+Creative border collision can optionally be bypassed with:
+
+```
+/gamerule chunklock:creative_bypass_collision true
+```
+
+This is off by default and affects movement collision only; locked chunks remain protected.
+
 ## Commands
 
 | Command | Who | What |

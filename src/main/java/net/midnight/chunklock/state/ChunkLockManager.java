@@ -18,6 +18,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.midnight.chunklock.ChunklockGameRules;
 import net.midnight.chunklock.logic.ChunkCostRoller;
+import net.midnight.chunklock.logic.ChunkLoopUnlocker;
 import net.midnight.chunklock.logic.ChunklockAdvancements;
 import net.midnight.chunklock.logic.ChunklockScoreboard;
 import net.midnight.chunklock.logic.ChunklockSounds;
@@ -218,13 +219,17 @@ public final class ChunkLockManager {
 		data = ChunkCostRoller.ensureCost(level, pos, data, state);
 		ItemStack held = player.getItemInHand(hand);
 
-		// Easy: one diamond fully unlocks any locked chunk.
-		// "A Shiny Tribute" only if this chunk's rolled cost is actually a diamond.
-		if (getDifficulty(level).allowsDiamondUnlock() && held.is(Items.DIAMOND)) {
+		// Barrier is an all-difficulty debug override; Easy also accepts one diamond.
+		boolean barrierOverride = held.is(Items.BARRIER);
+		boolean easyDiamondOverride = getDifficulty(level).allowsDiamondUnlock() && held.is(Items.DIAMOND);
+		if (barrierOverride || easyDiamondOverride) {
 			if (!player.getAbilities().instabuild) {
 				held.shrink(1);
 			}
-			Item advancementItem = data.costItemOrAir() == Items.DIAMOND ? Items.DIAMOND : Items.AIR;
+			// Special overrides do not spoof item-cost advancements.
+			Item advancementItem = !barrierOverride && data.costItemOrAir() == Items.DIAMOND
+					? Items.DIAMOND
+					: Items.AIR;
 			completeUnlock(player, level, pos, advancementItem);
 			player.containerMenu.broadcastChanges();
 			return true;
@@ -258,11 +263,47 @@ public final class ChunkLockManager {
 
 	private static void completeUnlock(ServerPlayer player, ServerLevel level, ChunkPos pos, Item costItem) {
 		setLocked(level, pos, false);
+		int loopUnlocks = unlockEnclosedLoop(level, pos);
 		int totalUnlocked = ChunklockScoreboard.incrementPlayerUnlock(player);
 		recordPlayerPaidUnlock(player.level().getServer());
 		ChunklockSounds.playUnlock(level, player, totalUnlocked);
 		ChunklockAdvancements.onPlayerUnlockChunk(player, costItem);
-		sendActionBarMessage(player, Component.translatable("chunklock.message.unlocked"));
+		sendActionBarMessage(
+				player,
+				loopUnlocks > 0
+						? Component.translatable("chunklock.message.loop_unlocked", loopUnlocks)
+						: Component.translatable("chunklock.message.unlocked")
+		);
+	}
+
+	/**
+	 * Bonus chunks become normal world-progress unlocks, but receive no player score,
+	 * paid-unlock credit, advancement, or per-chunk sound.
+	 */
+	private static int unlockEnclosedLoop(ServerLevel level, ChunkPos trigger) {
+		if (!level.getGameRules().get(ChunklockGameRules.LOOP_UNLOCKING)) {
+			return 0;
+		}
+
+		ChunkLockState state = getState(level);
+		List<ChunkPos> enclosed = ChunkLoopUnlocker.findEnclosed(state, trigger);
+		if (enclosed.isEmpty()) {
+			return 0;
+		}
+
+		// Fill first, then discover: only the new outside frontier receives rolled costs.
+		for (ChunkPos pos : enclosed) {
+			state.set(pos, ChunkData.UNLOCKED);
+		}
+		for (ChunkPos pos : enclosed) {
+			discoverNeighborsFrom(level, state, pos);
+		}
+
+		if (level.dimension() == Level.OVERWORLD) {
+			SpawnGuard.updateRespawnRadius(level);
+		}
+		ChunkLockNetworking.syncToPlayers(level);
+		return enclosed.size();
 	}
 
 	public static Component costMessage(ChunkData data) {

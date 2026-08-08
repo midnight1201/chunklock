@@ -33,6 +33,17 @@
                                       },
                                       {
                                           "type":  "item",
+                                          "weight":  8,
+                                          "name":  "minecraft:brewing_stand",
+                                          "functions":  [
+                                                            {
+                                                                "function":  "set_count",
+                                                                "count":  1
+                                                            }
+                                                        ]
+                                      },
+                                      {
+                                          "type":  "item",
                                           "weight":  20,
                                           "name":  "minecraft:magma_cream",
                                           "functions":  [

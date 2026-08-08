@@ -14,7 +14,12 @@ import java.util.Optional;
 /**
  * Snapshot of known locked (with costs) and unlocked chunks near the player.
  */
-public record LockedChunksPayload(boolean disabled, List<LockedEntry> lockedChunks, List<ChunkPos> unlockedChunks)
+public record LockedChunksPayload(
+		boolean disabled,
+		boolean creativeBypassCollision,
+		List<LockedEntry> lockedChunks,
+		List<ChunkPos> unlockedChunks
+)
 		implements CustomPacketPayload {
 
 	public record LockedEntry(ChunkPos pos, Optional<Identifier> costItem, int remainingCount) {}
@@ -27,6 +32,7 @@ public record LockedChunksPayload(boolean disabled, List<LockedEntry> lockedChun
 
 	private static void write(RegistryFriendlyByteBuf buf, LockedChunksPayload payload) {
 		buf.writeBoolean(payload.disabled());
+		buf.writeBoolean(payload.creativeBypassCollision());
 		buf.writeVarInt(payload.lockedChunks().size());
 		for (LockedEntry entry : payload.lockedChunks()) {
 			buf.writeLong(entry.pos().pack());
@@ -42,6 +48,7 @@ public record LockedChunksPayload(boolean disabled, List<LockedEntry> lockedChun
 
 	private static LockedChunksPayload read(RegistryFriendlyByteBuf buf) {
 		boolean disabled = buf.readBoolean();
+		boolean creativeBypassCollision = buf.readBoolean();
 		int lockedSize = buf.readVarInt();
 		List<LockedEntry> locked = new ArrayList<>(lockedSize);
 		for (int i = 0; i < lockedSize; i++) {
@@ -57,7 +64,7 @@ public record LockedChunksPayload(boolean disabled, List<LockedEntry> lockedChun
 		for (int i = 0; i < unlockedSize; i++) {
 			unlocked.add(ChunkPos.unpack(buf.readLong()));
 		}
-		return new LockedChunksPayload(disabled, locked, unlocked);
+		return new LockedChunksPayload(disabled, creativeBypassCollision, locked, unlocked);
 	}
 
 	@Override

@@ -1,6 +1,10 @@
 {
 	"gamerule.chunklock.enabled": "Enable Chunklock",
 	"gamerule.chunklock.enabled.description": "Locks all chunks except a starting area. Expand by paying border costs.",
+	"gamerule.chunklock.loop_unlocking": "Unlock Enclosed Chunk Loops",
+	"gamerule.chunklock.loop_unlocking.description": "When a paid unlock closes a loop, automatically unlock every chunk enclosed by it.",
+	"gamerule.chunklock.creative_bypass_collision": "Creative Players Bypass Locked Chunk Collision",
+	"gamerule.chunklock.creative_bypass_collision.description": "Allows players in Creative mode to move through locked chunk borders.",
 
 	"chunklock.name": "Chunklock",
 
@@ -27,6 +31,7 @@
 	"chunklock.message.cost": "To unlock this chunk, pay %s %s.",
 	"chunklock.message.paid": "Paid %s. %s %s remaining.",
 	"chunklock.message.unlocked": "Chunk unlocked!",
+	"chunklock.message.loop_unlocked": "Loop completed! %s enclosed chunks unlocked.",
 
 	"chunklock.scoreboard.total": "Chunks",
 	"chunklock.scoreboard.overworld": "Overworld Chunks",

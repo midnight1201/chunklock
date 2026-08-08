@@ -14,6 +14,16 @@ public final class ChunklockGameRules {
 			.category(GameRuleCategory.MISC)
 			.buildAndRegister(Chunklock.id("enabled"));
 
+	public static final GameRule<Boolean> LOOP_UNLOCKING = GameRuleBuilder
+			.forBoolean(false)
+			.category(GameRuleCategory.MISC)
+			.buildAndRegister(Chunklock.id("loop_unlocking"));
+
+	public static final GameRule<Boolean> CREATIVE_BYPASS_COLLISION = GameRuleBuilder
+			.forBoolean(false)
+			.category(GameRuleCategory.MISC)
+			.buildAndRegister(Chunklock.id("creative_bypass_collision"));
+
 	private ChunklockGameRules() {}
 
 	/** Forces class init so the gamerule is registered during mod load. */

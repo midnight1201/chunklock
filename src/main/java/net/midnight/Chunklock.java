@@ -49,6 +49,11 @@ public class Chunklock implements ModInitializer {
 			}
 			ChunkLockManager.setEnabled(server, value);
 		});
+		GameRuleEvents.changeCallback(ChunklockGameRules.CREATIVE_BYPASS_COLLISION).register((value, server) -> {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				ChunkLockNetworking.syncToPlayer(player);
+			}
+		});
 
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			ChunkLockManager.applyWorldCreationEnablement(server);

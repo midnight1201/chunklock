@@ -1,5 +1,6 @@
 package net.midnight.chunklock.logic;
 
+import net.midnight.chunklock.ChunklockGameRules;
 import net.midnight.chunklock.state.ChunkLockManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -7,6 +8,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,19 +23,32 @@ import java.util.UUID;
 public final class MovementGuard {
 	private static final double DAMAGE_PER_BLOCK = 0.2;
 	private static final Map<UUID, Boolean> WAS_IN_RESTRICTED = new HashMap<>();
+	/** Last feet position while confirmed inside an unlocked chunk (lag / corner fallback). */
+	private static final Map<UUID, Vec3> LAST_SAFE_POS = new HashMap<>();
 
 	private MovementGuard() {}
 
 	public static void onJoin(ServerPlayer player) {
 		WAS_IN_RESTRICTED.put(player.getUUID(), ChunkLockManager.isRestricted(player.level(), player.chunkPosition()));
+		if (!ChunkLockManager.isRestricted(player.level(), player.chunkPosition())) {
+			LAST_SAFE_POS.put(player.getUUID(), player.position());
+		} else {
+			LAST_SAFE_POS.remove(player.getUUID());
+		}
 	}
 
 	public static void onDisconnect(ServerPlayer player) {
 		WAS_IN_RESTRICTED.remove(player.getUUID());
+		LAST_SAFE_POS.remove(player.getUUID());
 	}
 
 	public static void onRespawn(ServerPlayer player) {
 		WAS_IN_RESTRICTED.put(player.getUUID(), ChunkLockManager.isRestricted(player.level(), player.chunkPosition()));
+		if (!ChunkLockManager.isRestricted(player.level(), player.chunkPosition())) {
+			LAST_SAFE_POS.put(player.getUUID(), player.position());
+		} else {
+			LAST_SAFE_POS.remove(player.getUUID());
+		}
 	}
 
 	public static void tick(ServerPlayer player) {
@@ -44,9 +59,12 @@ public final class MovementGuard {
 		boolean inRestricted = ChunkLockManager.isRestricted(level, chunk);
 		UUID id = player.getUUID();
 
-		// Keep presence tracking updated in spectator so survival/creative drop-in
-		// is treated as already-inside (damage, no eject), not as a fresh entry.
-		if (player.gameMode() == GameType.SPECTATOR) {
+		// Keep presence tracking updated while collision is bypassed so changing mode
+		// inside a restricted chunk behaves like an intentional drop-in, not fresh entry.
+		boolean bypassesCollision = player.gameMode() == GameType.SPECTATOR
+				|| player.gameMode() == GameType.CREATIVE
+				&& level.getGameRules().get(ChunklockGameRules.CREATIVE_BYPASS_COLLISION);
+		if (bypassesCollision) {
 			WAS_IN_RESTRICTED.put(id, inRestricted);
 			return;
 		}
@@ -55,11 +73,18 @@ public final class MovementGuard {
 
 		if (inRestricted) {
 			if (!wasInRestricted) {
-				// Just crossed in from unlocked (walk / fly / ride) → push back out.
+				// Just crossed in from unlocked (walk / fly / ride / corner clip) → push back out.
 				if (ChunkWallCollision.ejectToNearestUnlocked(
 						moving,
 						(lvl, pos) -> ChunkLockManager.isRestricted((ServerLevel) lvl, pos)
 				)) {
+					WAS_IN_RESTRICTED.put(id, false);
+					rememberSafe(id, moving);
+					return;
+				}
+				Vec3 safe = LAST_SAFE_POS.get(id);
+				if (safe != null) {
+					ChunkWallCollision.snapTo(moving, safe);
 					WAS_IN_RESTRICTED.put(id, false);
 					return;
 				}
@@ -75,6 +100,14 @@ public final class MovementGuard {
 				moving,
 				(lvl, pos) -> ChunkLockManager.isRestricted((ServerLevel) lvl, pos)
 		);
+		// Record after soft-wall so safe pos stays on the unlocked side of the border.
+		rememberSafe(id, moving);
+	}
+
+	private static void rememberSafe(UUID id, Entity moving) {
+		if (!ChunkLockManager.isRestricted((ServerLevel) moving.level(), moving.chunkPosition())) {
+			LAST_SAFE_POS.put(id, moving.position());
+		}
 	}
 
 	private static void damageOutside(ServerPlayer player) {
@@ -95,26 +128,30 @@ public final class MovementGuard {
 		double z = player.getZ();
 		double best = Double.POSITIVE_INFINITY;
 
-		ChunkPos[] neighbors = {
-				new ChunkPos(here.x() - 1, here.z()),
-				new ChunkPos(here.x() + 1, here.z()),
-				new ChunkPos(here.x(), here.z() - 1),
-				new ChunkPos(here.x(), here.z() + 1)
-		};
-
-		for (ChunkPos neighbor : neighbors) {
-			if (!ChunkLockManager.isUnlocked(level, neighbor)) {
-				continue;
-			}
-			// Distance inward from the shared face with an unlocked neighbor.
-			if (neighbor.x() == here.x() + 1) {
-				best = Math.min(best, (here.getMaxBlockX() + 1.0) - x);
-			} else if (neighbor.x() == here.x() - 1) {
-				best = Math.min(best, x - here.getMinBlockX());
-			} else if (neighbor.z() == here.z() + 1) {
-				best = Math.min(best, (here.getMaxBlockZ() + 1.0) - z);
-			} else if (neighbor.z() == here.z() - 1) {
-				best = Math.min(best, z - here.getMinBlockZ());
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				if (dx == 0 && dz == 0) {
+					continue;
+				}
+				ChunkPos neighbor = new ChunkPos(here.x() + dx, here.z() + dz);
+				if (!ChunkLockManager.isUnlocked(level, neighbor)) {
+					continue;
+				}
+				if (dx != 0 && dz != 0) {
+					double depthX = dx > 0 ? (here.getMaxBlockX() + 1.0) - x : x - here.getMinBlockX();
+					double depthZ = dz > 0 ? (here.getMaxBlockZ() + 1.0) - z : z - here.getMinBlockZ();
+					best = Math.min(best, Math.max(1.0, Math.max(depthX, depthZ)));
+					continue;
+				}
+				if (neighbor.x() == here.x() + 1) {
+					best = Math.min(best, (here.getMaxBlockX() + 1.0) - x);
+				} else if (neighbor.x() == here.x() - 1) {
+					best = Math.min(best, x - here.getMinBlockX());
+				} else if (neighbor.z() == here.z() + 1) {
+					best = Math.min(best, (here.getMaxBlockZ() + 1.0) - z);
+				} else if (neighbor.z() == here.z() - 1) {
+					best = Math.min(best, z - here.getMinBlockZ());
+				}
 			}
 		}
 

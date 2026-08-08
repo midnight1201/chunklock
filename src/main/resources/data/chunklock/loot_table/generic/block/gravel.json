@@ -32,6 +32,17 @@
                     ]
                 },
                 {
+                    "type": "minecraft:item",
+                    "weight": 15,
+                    "name": "minecraft:fletching_table",
+                    "functions": [
+                        {
+                            "function": "minecraft:set_count",
+                            "count": 1
+                        }
+                    ]
+                },
+                {
                     "type": "loot_table",
                     "weight": 5,
                     "value": "chunklock:generic/block/concrete",

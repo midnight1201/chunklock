@@ -89,6 +89,17 @@
         },
         {
           "type": "item",
+          "weight": 15,
+          "name": "minecraft:loom",
+          "functions": [
+            {
+              "function": "set_count",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "type": "item",
           "weight": 40,
           "name": "minecraft:lead",
           "functions": [

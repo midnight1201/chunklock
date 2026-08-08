@@ -75,6 +75,28 @@
         },
         {
           "type": "minecraft:item",
+          "weight": 8,
+          "name": "minecraft:stonecutter",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 8,
+          "name": "minecraft:grindstone",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
           "weight": 10,
           "name": "minecraft:stone_bricks",
           "functions": [
